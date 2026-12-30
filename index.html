@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>青言 · 心意字卡</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <!-- 柔和弥散背景光晕（可自由切换壁纸） -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div id="phone-stage" class="phone-stage">
+    
+    <!-- 类似小手机本机的精致通透状态栏 -->
+    <div class="phone-status-bar">
+      <div class="status-left">
+        <span id="liveTime" class="status-time">12:00</span>
+      </div>
+      <!-- 灵动心境岛：实时显示梦角此刻的心绪流转 -->
+      <div class="island-capsule" id="islandCapsule" title="点击查看心意链详情">
+        <span class="island-dot"></span>
+        <span id="islandMoodText" class="island-text">平静温和 · 静候</span>
+      </div>
+      <div class="status-right">
+        <i class="fas fa-signal"></i>
+        <i class="fas fa-wifi"></i>
+        <i class="fas fa-battery-three-quarters"></i>
+      </div>
+    </div>
+
+    <!-- 顶部多梦角通透轮盘（解决多梦角切换烦恼） -->
+    <header class="dream-deck">
+      <div class="deck-scroll" id="dreamDeckScroll">
+        <!-- 动态渲染各梦角与「与大家(同场)」标签 -->
+      </div>
+    </header>
+
+    <!-- 互动主视窗（普通聊天消息与梦角抽取的字卡） -->
+    <main class="chat-viewport" id="chatViewport">
+      <div class="message-stream" id="messageStream">
+        <!-- 消息卡片流 -->
+      </div>
+    </main>
+
+    <!-- 悬浮通透功能坞（Dock 工具岛） -->
+    <section class="floating-dock">
+      <div class="dock-chips-bar">
+        <button class="dock-chip" data-modal="modal-ask"><i class="fas fa-compass"></i> 问问TA</button>
+        <button class="dock-chip" data-modal="modal-letter"><i class="fas fa-envelope-open-text"></i> 心信箱</button>
+        <button class="dock-chip" data-modal="modal-music"><i class="fas fa-compact-disc"></i> 听歌伴奏</button>
+        <button class="dock-chip" data-modal="modal-wallet"><i class="fas fa-wallet"></i> 好感零花</button>
+        <button class="dock-chip" data-modal="modal-workshop"><i class="fas fa-layer-group"></i> 字卡工坊</button>
+      </div>
+
+      <!-- 用户自然输入栏 -->
+      <div class="glass-input-bar">
+        <input type="text" id="userInput" class="chat-text-input" placeholder="写下想说的话..." autocomplete="off">
+        <button id="sendBtn" class="glass-send-btn" aria-label="发送">
+          <i class="fas fa-arrow-up"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 模态窗集合 (透通毛玻璃弹窗) ================= -->
+
+    <!-- 1. 问问 TA -->
+    <div class="glass-modal" id="modal-ask">
+      <div class="modal-surface">
+        <div class="modal-top">
+          <h3>问问 TA · 决策心语</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="sub-label">告诉梦角你纠结的事，让 TA 帮你选：</div>
+          <input type="text" id="askQuestion" class="glass-input" placeholder="比如：今天喝热可可还是生椰拿铁？">
+          <div id="askOptionsBox" class="options-container">
+            <input type="text" class="glass-input opt-field" placeholder="选项 A">
+            <input type="text" class="glass-input opt-field" placeholder="选项 B">
+          </div>
+          <button id="addOptBtn" class="glass-btn-sub">+ 添加选项</button>
+          <button id="submitAskBtn" class="glass-btn-primary">让 TA 帮我决定</button>
+          <div id="askResultBox" class="result-banner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 心信箱 -->
+    <div class="glass-modal" id="modal-letter">
+      <div class="modal-surface">
+        <div class="modal-top">
+          <h3>心信箱 · 跨时问候</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-tabs">
+            <button class="tab-btn active" id="tabWrite">寄出一封信</button>
+            <button class="tab-btn" id="tabMailbox">TA 的回信 (<span id="letterCount">0</span>)</button>
+          </div>
+          <div id="writeLetterPane">
+            <textarea id="letterBody" class="glass-textarea" placeholder="写一封静谧的长信，随时间慢慢投递到 TA 的案头..."></textarea>
+            <button id="sendLetterBtn" class="glass-btn-primary">盖上火漆印 · 寄出</button>
+          </div>
+          <div id="mailboxPane" style="display:none;" class="mailbox-stack">
+            <div class="empty-hint">信箱里静悄悄的，回信还在路上...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 听歌伴奏 -->
+    <div class="glass-modal" id="modal-music">
+      <div class="modal-surface">
+        <div class="modal-top">
+          <h3>心动电台 · 音乐伴随</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body text-center">
+          <div class="vinyl-record" id="vinylRecord">
+            <div class="vinyl-core"></div>
+          </div>
+          <h4 id="currentSongTitle" class="song-title">耳机里的半边呼吸</h4>
+          <p id="currentSongArtist" class="song-artist">TA 正在陪你同步聆听</p>
+          <div class="music-input-wrap">
+            <input type="text" id="songInput" class="glass-input" placeholder="输入歌名或歌曲链接">
+            <button id="shareSongBtn" class="glass-btn-primary">邀 TA 一起听</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 好感金库与转账 -->
+    <div class="glass-modal" id="modal-wallet">
+      <div class="modal-surface">
+        <div class="modal-top">
+          <h3>好感钱包 · 零花心意</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="wallet-stat-card">
+            <span class="stat-title">TA 现在的零花余额</span>
+            <div class="stat-amount" id="charWalletBalance">¥ 1314.00</div>
+          </div>
+          <input type="number" id="transferAmt" class="glass-input" placeholder="输入转账金额（元）">
+          <input type="text" id="transferNote" class="glass-input" placeholder="附言（如：买爱吃的那款小蛋糕）">
+          <button id="doTransferBtn" class="glass-btn-primary">转进 TA 的小钱包</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 字卡工坊（字卡库、三级心意链、词典拼词设定） -->
+    <div class="glass-modal" id="modal-workshop">
+      <div class="modal-surface modal-large">
+        <div class="modal-top">
+          <h3>字卡工坊 · 灵感配置</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-tabs">
+            <button class="tab-btn active" id="tabWorkshopCards">专属字卡</button>
+            <button class="tab-btn" id="tabWorkshopDict">词典碎片</button>
+            <button class="tab-btn" id="tabWorkshopChars">梦角管理</button>
+          </div>
+          <div id="workshopPane" class="workshop-content"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
